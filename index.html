@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meme edge lab console</title>
+<meta name="claude:search" content="An interactive agent console for a paper-only meme coin research lab. Five agents in a left-to-right pipeline (Scout finds coins, Guard blocks scams, Planner writes the hold plan, Seller watches prices and sells on rules, Judge checks if it works); click one to open its results. Dark futuristic control-room look, like a mission control or sci-fi command dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;650&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#071a1f;--band:#0b252c;--panel:#0f2f37;--line:#1d4a54;--ink:#e8f6f7;--dim:#9cc3c8;--ice:#7fe3f2;--good:#c9f27a;--bad:#ff6b57;--warn:#ffc65c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Orbitron,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+h2{font-size:clamp(20px,2.6vw,26px);font-weight:600}
+h3{font-size:17px;font-weight:600}
+a{color:var(--ice)}
+.band{padding:clamp(22px,4vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+.finding{font-size:18px;color:var(--dim);margin:12px 0 0;max-width:70ch}
+.pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#fs{font:600 14px Inter,sans-serif;color:var(--ice);background:#0a2228;border:1px solid var(--ice);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
+#fs:hover{background:#12404a}#fs:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+:fullscreen body,body:fullscreen{overflow-y:auto}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--dim);background:#0a2228}
+.pill b{color:var(--ink);font-weight:650}
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--good);margin-right:7px;box-shadow:0 0 0 4px #c9f27a22}
+
+
+
+
+.hint{padding:0 16px 12px;font-size:13px;color:var(--dim)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.state{font-size:13px;font-weight:650;padding:4px 10px;border-radius:999px;background:#c9f27a22;color:var(--good)}
+.state.alert{background:#ff6b5722;color:var(--bad)}
+.state.wait{background:#ffc65c22;color:var(--warn)}
+.role{color:var(--dim);margin:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.fig{background:#0b2730;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fig b{display:block;font:600 24px Orbitron,Inter,sans-serif}
+.fig span{font-size:13px;color:var(--dim)}
+.list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.list li{background:#0b2730;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.list li small{display:block;color:var(--dim);font-size:13px}
+.tag{font-size:13px;font-weight:650;margin-right:6px}
+.ok{color:var(--good)}.no{color:var(--bad)}.mid{color:var(--warn)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:600 14px Inter,sans-serif;color:var(--ink);background:#0b2730;border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer}
+.tabs button[aria-pressed=true]{border-color:var(--ice);color:var(--ice)}
+.tabs button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+section.band{border-top:1px solid var(--line)}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.card{background:var(--band);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card h4{margin:6px 0 0;font:700 13px Orbitron,Inter,sans-serif;color:var(--ice)}
+.plain{margin:0;padding-left:18px;color:var(--dim);font-size:14px;display:grid;gap:4px}
+.card .big{font:800 34px Orbitron,Inter,sans-serif}
+.spark{width:100%;height:70px;display:block}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--dim);flex-wrap:wrap}
+.row b{color:var(--ink);font-weight:650}
+.addr{font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:16px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start;padding:10px 12px;border-radius:12px;background:#0b2730;border:1px solid var(--line)}
+.step b{font-size:14px}
+.rules{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:6px 14px;font-size:15px}
+.rules dt{color:var(--dim)}.rules dd{margin:0}
+footer{color:var(--dim);font-size:13px}
+.pipe{list-style:none;margin:22px 0 0;padding:18px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;position:relative;
+  background:radial-gradient(ellipse at 50% 0,#12404a 0,#0b252c 70%);border:1px solid var(--line);border-radius:18px}
+.pipe li{position:relative}
+.pipe li:not(:last-child)::after{content:"";position:absolute;top:50%;right:-14px;width:14px;height:2px;
+  background:repeating-linear-gradient(90deg,var(--ice) 0 4px,transparent 4px 9px);background-size:18px 2px;animation:run 1s linear infinite}
+@keyframes run{to{background-position:18px 0}}
+.agent{width:100%;height:100%;text-align:left;cursor:pointer;color:var(--ink);background:#0e3640;border:1.5px solid var(--line);border-radius:14px;
+  padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;gap:2px 12px;font:inherit;min-height:44px}
+.agent:hover{border-color:#3d8995}
+.agent[aria-pressed=true]{border-color:var(--ice);background:#134652;box-shadow:0 0 0 4px #7fe3f222}
+.agent.alert{border-color:var(--bad)}
+.agent:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.agent svg{grid-row:1/4;width:38px;height:38px;border-radius:50%;background:#0a2a31;border:1.5px solid var(--ice);padding:7px}
+.agent.alert svg{border-color:var(--bad)}
+.agent svg path{stroke:var(--ice);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.agent.alert svg path{stroke:var(--bad)}
+.agent .n{font:600 15px Orbitron,Inter,sans-serif}
+.agent .v{font-size:13px;color:var(--dim);line-height:1.3}
+.agent .c{font-size:14px;font-weight:650;color:var(--good);margin-top:4px}
+.agent.alert .c{color:var(--bad)}.agent .c.wait{color:var(--warn)}
+.stepno{position:absolute;top:-9px;left:12px;font:700 11px Orbitron,sans-serif;background:var(--bg);color:var(--ice);padding:1px 7px;border-radius:999px;border:1px solid var(--line)}
+@media(max-width:900px){.pipe{grid-template-columns:minmax(0,1fr)}.pipe li:not(:last-child)::after{top:auto;bottom:-14px;right:auto;left:30px;width:2px;height:14px;
+  background:repeating-linear-gradient(180deg,var(--ice) 0 4px,transparent 4px 9px);background-size:2px 18px;animation:runv 1s linear infinite}}
+@keyframes runv{to{background-position:0 18px}}
+@media(prefers-reduced-motion:reduce){.pipe li::after{animation:none!important}}
+.panel{margin-top:18px}
+.watch{margin:14px 0 18px;border:1px solid var(--line);border-radius:16px;background:var(--band);padding:12px 16px}
+.watch h2{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--ice);margin:0 0 8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.watch h2 small{text-transform:none;letter-spacing:0;color:var(--dim);font-weight:400;font-size:13px}
+.wcoins{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.wcoin{border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--dim);background:#0b2730}
+.wcoin b{color:var(--ink)}
+.wcoin.look{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn) inset}
+.wcoin .st{float:right;font-weight:700;font-size:12px;letter-spacing:.05em}
+.wcoin.look .st{color:var(--warn)} .wcoin.calm .st{color:var(--good)}
+.watch details{margin-top:8px;font-size:14px;color:var(--dim)}
+.watch details li{margin:2px 0}
+.buyline{font-size:15px;color:var(--dim);margin:6px 0 4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.buyline b{color:var(--ink)}
+h4.sub{margin:10px 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ice)}
+.sellwhen{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sellwhen li{display:flex;justify-content:space-between;gap:12px;background:#0b2730;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--dim)}
+.sellwhen li.hot{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn) inset}
+.sellwhen b{color:var(--ink);display:block}
+.sellwhen small{display:block}
+.sellwhen .act{text-align:right;color:var(--ink);min-width:140px}
+.sellwhen .act span{display:block;color:var(--dim);font-size:13px}
+.sellwhen li.hot .act span{color:var(--warn);font-weight:650}
+.trig{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.trig div{background:#0b2730;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--dim)}
+.trig b{display:block;color:var(--ink);font-size:16px}
+.coin{background:#0b2730;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.coin h3 .tag{font-family:Inter,sans-serif}
+.bars{display:grid;gap:6px}.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px;color:var(--dim)}
+.bar i{display:block;height:10px;border-radius:5px;width:var(--w);min-width:2px}.bar i.up{background:var(--good)}.bar i.dn{background:var(--bad)}.bar b{text-align:right}
+details summary{cursor:pointer;color:var(--ice);font-size:14px;min-height:32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Meme edge lab</h1>
+      <p class="finding" id="finding">Loading the latest run…</p>
+    </div>
+    <div class="pills"><span class="pills" id="pills"></span><button id="fs" type="button" hidden>Full screen</button></div>
+  </div>
+  <section class="watch" id="watch" aria-label="Coin watch"></section>
+    <ol class="pipe" id="pipe" aria-label="The lab's five agents, in the order a coin goes through them. Select one to see its work."></ol>
+  <div class="panel" id="panel" aria-live="polite"></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2>Open paper picks</h2>
+  <div class="picks" id="picks"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <footer id="foot">Paper only. Nothing here touches a wallet. Data: GeckoTerminal, Dexscreener and Solana public APIs, collected by the daily run and a 30-minute sell check.</footer>
+</div></section>
+
+<script id="data" type="application/json">{"generated": "2026-12-19T15:01+00:00", "updated": "2026-12-19T20:53+00:00", "next_run": "2026-12-20T14:39+00:00", "sol": 59.91, "scout": {"candidates": 179, "scan_time": "2026-12-19T15:01+00:00", "rows": [{"sym": "TWO", "name": "TwoStrangers", "addr": "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump", "verdict": "BUY", "tier": "BUY", "score": 84, "gates": [], "parts": {"breadth": 16.4, "distribution": 14.6, "organic": 20.0, "trend": 13.6, "maturity": 10, "trust": 9.6}, "mcap": 1949117.0, "liq": 135090.13, "age": 10.1, "holders": 12534, "top10": 16}, {"sym": "LAURA", "name": "Laura Sats", "addr": "CEiGQGYpAtgP6X6RSusNg17UBEAYgWBnzsNegLyTETCH", "verdict": "BUY", "tier": "BUY", "score": 78, "gates": [], "parts": {"breadth": 6.0, "distribution": 9.8, "organic": 20.0, "trend": 25.0, "maturity": 10, "trust": 6.8}, "mcap": 1474554.0, "liq": 123719.47, "age": 13.9, "holders": 3262, "top10": 22}, {"sym": "SKYNET", "name": "Skynet", "addr": "2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC", "verdict": "BUY", "tier": "BUY", "score": 74, "gates": [], "parts": {"breadth": 10.3, "distribution": 4.6, "organic": 20.0, "trend": 25.0, "maturity": 6, "trust": 8.4}, "mcap": 1677228.0, "liq": 113441.38, "age": 4.7, "holders": 5680, "top10": 29}, {"sym": "ANT", "name": "Anthropic - Backpack Securities", "addr": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe", "verdict": "FAIL", "tier": "FAIL", "score": 87, "gates": ["creator can still mint or freeze", "fake-looking pool (liquidity > 60% of mcap)", "age 29.9d outside 2-21d"], "parts": {"breadth": 20.0, "distribution": 15.0, "organic": 16.5, "trend": 21.8, "maturity": 10, "trust": 4.0}, "mcap": 2339717.0, "liq": 3476977.3, "age": 29.9, "holders": 37675, "top10": 0}, {"sym": "ZOGE", "name": "ZOGE", "addr": "61ZExsqwkQdbSBDjkPYya4UFHGvCtDCTAzz34iYuf4A4", "verdict": "FAIL", "tier": "FAIL", "score": 78, "gates": ["liquidity under $100K", "under 300 unique buyers in 24h"], "parts": {"breadth": 18.6, "distribution": 6.7, "organic": 14.0, "trend": 24.0, "maturity": 10, "trust": 4.9}, "mcap": 1016069.0, "liq": 62538.11, "age": 11.7, "holders": 16684, "top10": 26}, {"sym": "QUOTA", "name": "Quota", "addr": "BCP7KBtun1QbJXRsqxqfAZHChtyFM85WCZdijoZ1pump", "verdict": "FAIL", "tier": "FAIL", "score": 73, "gates": ["mcap under $500K", "liquidity under $100K"], "parts": {"breadth": 7.3, "distribution": 11.3, "organic": 19.7, "trend": 25.0, "maturity": 3, "trust": 7.0}, "mcap": 476034.0, "liq": 50849.16, "age": 3.5, "holders": 3845, "top10": 20}, {"sym": "NOVA", "name": "nova popstar", "addr": "AnAL9QQBFE3QiAnVDUXFUSutaNXei4msP6sV1npQpump", "verdict": "FAIL", "tier": "FAIL", "score": 70, "gates": ["liquidity under $100K", "under 1,500 holders"], "parts": {"breadth": 0.0, "distribution": 9.9, "organic": 19.2, "trend": 25.0, "maturity": 10, "trust": 6.1}, "mcap": 586050.0, "liq": 60835.69, "age": 8.8, "holders": 1470, "top10": 22}, {"sym": "USFF", "name": "United States Federal Fund", "addr": "aT4HuPLLb5gYAzKQUCCaJ2PsYRwX1uscez3bvVDpump", "verdict": "FAIL", "tier": "FAIL", "score": 52, "gates": ["liquidity too thin for its mcap", "age 1.7d outside 2-21d"], "parts": {"breadth": 2.9, "distribution": 15.0, "organic": 10.4, "trend": 16.8, "maturity": 3, "trust": 4.3}, "mcap": 572613961.0, "liq": 1561699.44, "age": 1.7, "holders": 2187, "top10": 0}, {"sym": "MONERO", "name": "XMR", "addr": "Fizs9sWtu3hB7nG6uqTWNMcVSENdZgzc4HKcW5eMqNE", "verdict": "FAIL", "tier": "FAIL", "score": 37, "gates": ["age 1.3d outside 2-21d", "top-10 holders 35%+ or unknown", "under 1,500 holders", "under 300 unique buyers in 24h", "only 0% of liquidity locked"], "parts": {"breadth": 0.0, "distribution": 0.0, "organic": 10.0, "trend": 20.6, "maturity": 3, "trust": 3.8}, "mcap": 2157851815.0, "liq": 1161970434.86, "age": 1.3, "holders": 1189, "top10": 73}, {"sym": "MONERO", "name": "XMR", "addr": "E1hiLSPZzLWpk6xxWsY95QoD2PkZyt9Qv37Hjbs2gn7B", "verdict": "FAIL", "tier": "FAIL", "score": 36, "gates": ["age 1.6d outside 2-21d", "top-10 holders 35%+ or unknown", "under 1,500 holders", "under 300 unique buyers in 24h", "only 0% of liquidity locked"], "parts": {"breadth": 0.0, "distribution": 0.0, "organic": 10.0, "trend": 19.6, "maturity": 3, "trust": 3.6}, "mcap": 2160217057.0, "liq": 1163243956.8, "age": 1.6, "holders": 619, "top10": 73}], "passed": [{"sym": "TWO", "name": "TwoStrangers", "addr": "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump", "verdict": "BUY", "tier": "BUY", "score": 84, "gates": [], "parts": {"breadth": 16.4, "distribution": 14.6, "organic": 20.0, "trend": 13.6, "maturity": 10, "trust": 9.6}, "mcap": 1949117.0, "liq": 135090.13, "age": 10.1, "holders": 12534, "top10": 16}, {"sym": "LAURA", "name": "Laura Sats", "addr": "CEiGQGYpAtgP6X6RSusNg17UBEAYgWBnzsNegLyTETCH", "verdict": "BUY", "tier": "BUY", "score": 78, "gates": [], "parts": {"breadth": 6.0, "distribution": 9.8, "organic": 20.0, "trend": 25.0, "maturity": 10, "trust": 6.8}, "mcap": 1474554.0, "liq": 123719.47, "age": 13.9, "holders": 3262, "top10": 22}, {"sym": "SKYNET", "name": "Skynet", "addr": "2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC", "verdict": "BUY", "tier": "BUY", "score": 74, "gates": [], "parts": {"breadth": 10.3, "distribution": 4.6, "organic": 20.0, "trend": 25.0, "maturity": 6, "trust": 8.4}, "mcap": 1677228.0, "liq": 113441.38, "age": 4.7, "holders": 5680, "top10": 29}], "watch": [], "rules": "v2 (2026-12-18)", "near": []}, "picks": [{"sym": "TWO", "name": "TwoStrangers", "addr": "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump", "why": "Scanner 2026-12-17: 12.8k holders, top10 ~16%, liq ~$140-170K, #1 in narrative by real volume; but -64% off ATH and falling", "kind": "product", "thesis": "Token of TwoStrangers, a live anonymous-chat site the dev (@imadvay) says has 11M+ visitors and ~50K people online. On Dec 11 the team announced $TWO will be spent in the app (match filters, gifts, reconnects) and every $TWO spent is burned. A real product with users spending and burning the token is the strongest reason a meme coin can hold value past the launch hype.", "sell": ["Catalyst: In-app $TWO utility goes live (filters/gifts paid in $TWO, with burns) - already priced in when bought (up >100% since announced): sell half if it happens, no deadline exit", "Review 2026-12-24: Holders must be at least 5% above entry (12,801 -> 13,441+) and the site still up; otherwise sell all.", "Take profit: sell 1/3 at 2x, another 1/3 at 4x", "Sell all if it falls 40% from its high, liquidity halves, or the creator can mint again", "Sell all if holders fall 3 days in a row", "Sell all at day 56"], "risks": ["Commentators say early wallet clusters hold a lot of supply (bundles) - check on Axiom", "Unverified reports that the site logs IPs and stores chats for AI training; a privacy scandal would hit the product", "Already -68% from its 7-day high at entry: the launch hype is over"], "held": 1.0, "sales": [], "closed": "", "close_reason": "", "review": "", "needs_research": false, "hi": 0.002700098244509634, "ladder_done": [], "review_date": "2026-12-24", "review_rule": "Holders must be at least 5% above entry (12,801 -> 13,441+) and the site still up; otherwise sell all.", "catalyst": "In-app $TWO utility goes live (filters/gifts paid in $TWO, with burns)", "deadline": "2027-01-08", "priced_in": true, "catalyst_hit": "", "end_date": "Feb 11", "end_iso": "2027-02-11", "bought": "2026-12-17T23:04+00:00", "max_days": 56, "entry": 0.00221, "price": 0.002179, "series": [0.00221, 0.00221, 0.00218, 0.002012, 0.00266, 0.00254, 0.002399, 0.00217, 0.002046, 0.002179], "ret": -6.4, "vs_sol": -11.3, "dd": -18, "liq": 142518.82, "days": 1.9, "cost": 5, "flags": [], "next_cp": "Dec 24 (1w)"}, {"sym": "LAURA", "name": "Laura Sats", "addr": "CEiGQGYpAtgP6X6RSusNg17UBEAYgWBnzsNegLyTETCH", "why": "Scanner 2026-12-17: #1 in narrative, 2.6k holders, top10 ~22%, liq ~$111K; but 12 days old, +108% in 24h (chase), unofficial fan coin", "kind": "attention", "thesis": "Fan-made parody meme (an 'AI mascot of Bitcoin', riffing on Michael Saylor; its site says it has no affiliation). No product and no scheduled event: the only reason to hold is that attention is still growing. Attention trades are the shortest holds, so it gets a 4-week cap and an early review.", "sell": ["Review 2026-12-24: Holders must be at least 10% above entry (2,590 -> 2,849+); otherwise attention has stalled: sell all.", "Take profit: sell 1/3 at 2x, another 1/3 at 4x", "Sell all if it falls 40% from its high, liquidity halves, or the creator can mint again", "Sell all if holders fall 3 days in a row", "Sell all at day 28"], "risks": ["19+ other Solana coins use the ticker LAURA and sites disagree on the real contract; ours is CEiG...TETCH (the one Coinbase lists)", "Bought after +98% in 24h: a chase", "Only barely a BUY (score 67)"], "held": 0, "sales": [{"date": "2026-12-19", "frac": 1, "price": 0.001267, "why": "trailing stop: -40% from its high"}], "closed": "2026-12-19", "close_reason": "trailing stop: -40% from its high", "review": "", "needs_research": false, "hi": 0.002119702695240864, "ladder_done": [], "review_date": "2026-12-24", "review_rule": "Holders must be at least 10% above entry (2,590 -> 2,849+); otherwise attention has stalled: sell all.", "catalyst": "", "deadline": "", "priced_in": false, "catalyst_hit": "", "end_date": "Jan 14", "end_iso": "2027-01-14", "bought": "2026-12-17T23:04+00:00", "max_days": 28, "entry": 0.001209, "price": 0.001265, "series": [0.001209, 0.001209, 0.001238, 0.001122, 0.001345, 0.001356, 0.001334, 0.001419, 0.001436, 0.001265], "ret": -0.4, "vs_sol": -5.3, "dd": -12, "liq": 114279.0, "days": 1.9, "cost": 5, "flags": [], "next_cp": "Dec 24 (1w)"}, {"sym": "SKYNET", "name": "Skynet", "addr": "2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC", "why": "scanner v2 BUY score 74: mcap $1.68M liq $113K holders 5680 top10 28.80738846334547% lead infx (still check bundlers/insiders on Axiom)", "kind": "attention", "thesis": "Pure attention meme on a Terminator 'judgment day' theme, launched via StonkFun. It ran 300%+ around Dec 13-14 on its own viral 'the internet will shut down in 42 hours' post. No product and no real dated event, so it is held only while attention (holders) keeps growing.", "sell": ["Review 2026-12-26: Holders must be 10%+ above entry at the 7-day review; otherwise sell all.", "Take profit: sell 1/3 at 2x, another 1/3 at 4x", "Sell all if it falls 40% from its high, liquidity halves, or the creator can mint again", "Sell all if holders fall 3 days in a row", "Sell all at day 28"], "risks": ["Hype came from a stunt post whose countdown already ended: attention may fade fast", "At least 9 other mints use the $SKYNET ticker: only this address counts", "Top holders ~28-31% (just under our 35% limit); liquidity ~$100-150K is thin for a $1.7M coin", "Claims of rewards in another project's token are unverified", "Not checked for bundlers/insiders on Axiom"], "held": 1.0, "sales": [], "closed": "", "close_reason": "", "review": "", "needs_research": false, "hi": 0.001904, "ladder_done": [], "review_date": "2026-12-26", "review_rule": "Holders must be 10%+ above entry at the 7-day review; otherwise sell all.", "catalyst": "", "deadline": "", "priced_in": false, "catalyst_hit": "", "end_date": "Jan 16", "end_iso": "2027-01-16", "bought": "2026-12-19T15:01+00:00", "max_days": 28, "entry": 0.0018, "price": 0.001807, "series": [0.0018, 0.0018, 0.001807], "ret": -4.6, "vs_sol": -3.6, "dd": 0, "liq": 107049.33, "days": 0.2, "cost": 5, "flags": [], "next_cp": "Dec 26 (1w)"}], "reports": ["2026-12-17", "2026-12-18", "2026-12-19"], "outcomes": {"7": {"BUY": {"n": 0, "median_vs_sol": null, "mean_vs_sol": null, "beat_sol_pct": null, "big_win_pct": null}, "WATCH": {"n": 0, "median_vs_sol": null, "mean_vs_sol": null, "beat_sol_pct": null, "big_win_pct": null}, "FAIL": {"n": 0, "median_vs_sol": null, "mean_vs_sol": null, "beat_sol_pct": null, "big_win_pct": null}}, "14": {"BUY": {"n": 0, "median_vs_sol": null, "mean_vs_sol": null, "beat_sol_pct": null, "big_win_pct": null}, "WATCH": {"n": 0, "median_vs_sol": null, "mean_vs_sol": null, "beat_sol_pct": null, "big_win_pct": null}, "FAIL": {"n": 0, "median_vs_sol": null, "mean_vs_sol": null, "beat_sol_pct": null, "big_win_pct": null}}, "28": {"BUY": {"n": 0, "median_vs_sol": null, "mean_vs_sol": null, "beat_sol_pct": null, "big_win_pct": null}, "WATCH": {"n": 0, "median_vs_sol": null, "mean_vs_sol": null, "beat_sol_pct": null, "big_win_pct": null}, "FAIL": {"n": 0, "median_vs_sol": null, "mean_vs_sol": null, "beat_sol_pct": null, "big_win_pct": null}}}, "race": {"live (40% stop + ladder)": {"n": 3, "mean": -0.9, "picks": [-11.5, 13.8, -5.0]}, "30% stop": {"n": 3, "mean": -3.1, "picks": [-11.5, 7.2, -5.0]}, "50% stop": {"n": 3, "mean": -0.9, "picks": [-11.5, 13.8, -5.0]}, "no profit steps": {"n": 3, "mean": -0.9, "picks": [-11.5, 13.8, -5.0]}, "just hold": {"n": 3, "mean": -0.9, "picks": [-11.5, 13.8, -5.0]}, "buyers fade": {"n": 3, "mean": -0.9, "picks": [-11.5, 13.8, -5.0]}}, "watch_log": [{"t": "2026-12-18T03:03+00:00", "sym": "LAURA", "text": "up 68% in the last hour", "kind": "pick"}, {"t": "2026-12-18T03:20+00:00", "sym": "LAURA", "text": "up 35% in the last hour", "kind": "pick"}, {"t": "2026-12-18T04:22+00:00", "sym": "LAURA", "text": "up 88% in the last 6 hours", "kind": "pick"}, {"t": "2026-12-18T05:18+00:00", "sym": "LAURA", "text": "up 41% in the last 6 hours", "kind": "pick"}, {"t": "2026-12-18T06:14+00:00", "sym": "LAURA", "text": "up 49% in the last 6 hours", "kind": "pick"}, {"t": "2026-12-18T07:42+00:00", "sym": "LAURA", "text": "up 61% in the last 6 hours", "kind": "pick"}, {"t": "2026-12-18T17:37+00:00", "sym": "LAURA", "text": "within 4% of its sell-all line ($0.00127)", "kind": "pick"}, {"t": "2026-12-19T00:02+00:00", "sym": "LAURA", "text": "within 7% of its sell-all line ($0.00127)", "kind": "pick"}, {"t": "2026-12-19T14:35+00:00", "sym": "LAURA", "text": "within 10% of its sell-all line ($0.00127)", "kind": "pick"}, {"t": "2026-12-19T17:30+00:00", "sym": "LAURA", "text": "paper sale: 2026-12-19T17:30+00:00 LAURA @ 0.001267: SELL ALL: trailing stop: -40% from its high", "kind": "sale"}, {"t": "2026-12-19T18:40+00:00", "sym": "TWO", "text": "volume spike: $59K in the last hour vs $15K/hour average", "kind": "pick"}], "sales": ["2026-12-19T17:30+00:00 LAURA @ 0.001267: SELL ALL: trailing stop: -40% from its high"], "notes": {"phases": [{"name": "0 \u00b7 Data check", "state": "done", "note": "Free sources tested. Dune's free plan has no API; Google BigQuery's Solana copy is missing most pump.fun trades."}, {"name": "1 \u00b7 Historical dataset", "state": "blocked", "note": "No complete free history. Options: Dune 7-day trial or $75 for a month."}, {"name": "2 \u00b7 Backtest", "state": "waiting", "note": "Needs phase 1. Answers: do confirmed winners keep running or top at confirmation?"}, {"name": "3 \u00b7 Live forward test", "state": "running", "note": "Daily scanner (rules v2 since Dec 18) + paper picks since Dec 17. Every judged coin is tracked by tier to test the score."}], "dead_ends": ["Dune free plan: API keys are now a paid feature", "BigQuery public Solana data: inner instructions (where pump.fun trades live) missing on most days; only Nov 1-8 complete", "GeckoTerminal / Dexscreener: live data only, 180-day history cap, no dead coins"], "risk_notes": [{"date": "2026-12-17", "text": "Fake TwoStrangers clone launched showing a $371M market cap on $18K liquidity"}, {"date": "2026-12-17", "text": "Fake Laura Sats clone showing a $238M market cap on $3 of liquidity"}, {"date": "2026-12-15", "text": "rasmr coin: 97% held by 10 wallets, $0.15 of daily volume; creator wrote 'dont buy this'"}, {"date": "2026-12-15", "text": "CLAV coin: 1 holder, no trades, yet showed a $146K market cap"}], "rules": [["Creator can't mint/freeze, pool 90%+ locked", "Mechanism: stops the creator printing coins, freezing wallets or pulling the pool's money. Research: Solana rugs are mostly this kind of manipulation"], ["Dev holds under 5%", "Research: insiders take most profit by launch day. 5% is our starting guess, tracked by Judge"], ["Age 2-21 days", "Research + our data: the typical graduate is down ~96% a day after graduating; waiting skips that dump"], ["Market cap $500K+, liquidity $100K+", "Your spec's 'confirmed winner' test. Our data: 0 of 95 random graduates ever got there"], ["Liquidity 4-60% of market cap", "Mechanism + data: fake pools show liquidity near the market cap; thin pools cost a lot to trade"], ["Not down 60%+ in 24h", "Data: MCU (-98%) was a rug in progress"], ["#1 of its name by 5x", "Your spec's core idea: 'the real one'. This is what the experiment tests"], ["Top 10 wallets under 35%", "Research: linked wallets hold ~36% of supply at launch; concentration means dump risk"], ["1,500+ holders, 300+ buyers a day", "Research: coins with a real community survive longer. Numbers are guesses, tracked by Judge"], ["Score 0-100, BUY at 65+", "Weights are guesses built on the research; Judge tests BUY vs WATCH vs blocked coins"], ["Manual check", "On Axiom: bundlers under 10%, insiders under 15% (free data can't see bundles)"]], "next": ["Daily run at about 10am New York", "First 1-week checkpoint for TWO and LAURA on Dec 24", "First tier-vs-outcome results about Dec 24-25", "Decide on the Dune trial for a real backtest"]}}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const et = iso => iso ? new Date(iso).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}) + ' ET' : '—';
+const usd = v => v == null || v === '' ? '—' : (v >= 1e6 ? '$' + (v/1e6).toFixed(2) + 'M' : v >= 1e3 ? '$' + Math.round(v/1e3) + 'K' : '$' + Number(v).toFixed(2));
+const pct = v => v == null || v === '' ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(1) + '%';
+const px = v => v == null ? '—' : '$' + Number(v).toPrecision(3);
+const cls = v => v == null ? '' : v > 0 ? 'ok' : v < 0 ? 'no' : '';
+const fmtDate = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}) : '';
+
+const S = D.scout, P = D.picks, N = D.notes, O = D.outcomes || {};
+const open = P.filter(p => !p.closed);
+const TIER = {BUY:['ok','BUY'], WATCH:['mid','WATCH'], FAIL:['no','FAIL']};
+const RISKY = /mint or freeze|fake-looking|too thin|crashing|top-10|dev holds|locked|could not verify/;
+const failed = S.rows.filter(r => r.tier === 'FAIL');
+const kept = S.rows.filter(r => r.tier !== 'FAIL');
+const nOut = Object.values(O).reduce((a,h) => a + Object.values(h).reduce((b,t) => b + t.n, 0), 0);
+const needRes = P.filter(p => p.needs_research).length;
+
+$('finding').textContent = `${kept.length ? kept.length + ' coin' + (kept.length===1?'':'s') + ' made it through the filters today' + (S.passed.length ? ' (' + S.passed.map(r => r.sym).join(', ') + ' rated BUY)' : '') : 'No coin made it through the filters today'}. ` +
+  (open.length ? `Holding ${open.length} paper pick${open.length===1?'':'s'}: ${open.map(p => `${p.sym} ${pct(p.ret)}`).join(', ')} after costs.` : 'No open paper picks.');
+$('pills').innerHTML = [
+  `<span class="pill"><span class="live"></span>Last scan <b>${esc(et(D.generated))}</b></span>`,
+  `<span class="pill">Next scan <b>${esc(et(D.next_run))}</b></span>`,
+  `<span class="pill">Prices as of <b>${esc(et(D.updated || D.generated))}</b></span>`,
+  `<span class="pill">Sell check <b>every 30 min</b></span>`,
+  `<span class="pill">SOL <b>${esc(usd(D.sol))}</b></span>`,
+  `<span class="pill">Mode <b>paper only</b></span>`].join('');
+
+function figs(a){ return `<div class="figs">${a.map(([k,v]) => `<div class="fig"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('')}</div>`; }
+function list(a){ return a.length ? `<ul class="list">${a.map(i => `<li>${i.tag?`<span class="tag ${i.tag[0]}">${esc(i.tag[1])}</span>`:''}${esc(i.text)}${i.small?`<small>${esc(i.small)}</small>`:''}</li>`).join('')}</ul>` : '<p class="role">Nothing yet.</p>'; }
+function daysTo(d){ return d ? Math.round((new Date(d + 'T12:00:00Z') - Date.now()) / 864e5) : null; }
+function away(n){ return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'; }
+function bought(p){
+  return `<div class="buyline"><span class="tag ok">PAPER BUY</span><b>${esc(et(p.bought))}</b> at <b>${esc(px(p.entry))}</b>
+    <span>· held ${esc(String(p.days))} days · now ${esc(px(p.price))} (<b class="${cls(p.ret)}">${esc(pct(p.ret))}</b> after costs, ${esc(pct(p.vs_sol))} vs SOL)</span></div>`;
+}
+function triggers(p, compact){
+  const now = p.price, t = [];
+  const drop = v => now ? Math.round((1 - v / now) * 100) : null, rise = v => now ? Math.round((v / now - 1) * 100) : null;
+  const stop = p.hi * 0.6, sd = drop(stop);
+  t.push({k: sd, when: `Price falls to ${px(stop)}`, what: 'Sell everything', why: `40% under its high of ${px(p.hi)}. Locks in losses early, or protects a gain.`, how: sd == null ? '' : sd <= 0 ? 'HIT' : `${sd}% drop away`, hot: sd != null && sd <= 10});
+  if (!p.ladder_done.includes('2x reached')) { const r = rise(p.entry * 2); t.push({k: r, when: `Price rises to ${px(p.entry * 2)}`, what: 'Sell 1/3', why: 'Double the buy price. Takes the cost back off the table.', how: r == null ? '' : `${r}% rise away`, hot: r != null && r <= 10}); }
+  if (!p.ladder_done.includes('4x reached')) { const r = rise(p.entry * 4); t.push({k: r, when: `Price rises to ${px(p.entry * 4)}`, what: 'Sell another 1/3', why: '4x the buy price. Keeps the last third riding.', how: r == null ? '' : `${r}% rise away`, hot: false}); }
+  if (p.catalyst && !p.catalyst_hit) { const n = daysTo(p.deadline); t.push({k: 1000 + n, when: `${p.catalyst} by ${fmtDate(p.deadline)}`, what: p.priced_in ? 'Sell half the day it happens' : 'Sell half the day it happens. Sell all if it misses the date', why: p.priced_in ? 'Already up 100%+ since it was announced, so it is not a reason to hold. Just sell the news.' : 'This event is the reason we bought it.', how: away(n), hot: n != null && n <= 2}); }
+  if (p.review_date && !p.review) { const n = daysTo(p.review_date); t.push({k: 1000 + n, when: `Holder check on ${fmtDate(p.review_date)}`, what: 'Sell all if holders didn\'t grow enough', why: p.review_rule || 'Real interest shows up as more holders.', how: away(n), hot: n != null && n <= 2}); }
+  t.push({k: 5000, when: 'Holders drop 3 checks in a row', what: 'Sell everything', why: 'People are leaving. Checked daily.', how: 'watching', hot: false});
+  const n = daysTo(p.end_iso); t.push({k: 1000 + n, when: `Time limit: ${fmtDate(p.end_iso)} (day ${p.max_days})`, what: 'Sell whatever is left', why: 'No meme hold runs forever.', how: away(n), hot: false});
+  const price = t.filter(x => x.k < 1000).sort((a,b) => a.k - b.k), dated = t.filter(x => x.k >= 1000).sort((a,b) => a.k - b.k);
+  if (compact) { const x = price.concat(dated)[0]; return `<p class="role" style="font-size:14px">Paper bought ${esc(et(p.bought))} at ${esc(px(p.entry))}. Next sell trigger: <b>${esc(x.when)}</b> (${esc(x.how)}). Full list in Seller.</p>`; }
+  return `<h4 class="sub">Sells when (first one hit wins)</h4><ol class="sellwhen">${[...price, ...dated].map(x => `<li class="${x.hot?'hot':''}"><div><b>${esc(x.when)}</b><small>${esc(x.why)}</small></div><div class="act">${esc(x.what)}<span>${esc(x.how)}</span></div></li>`).join('')}</ol>`;
+}
+
+const agents = [
+ {id:'scout', name:'Scout', verb:'Finds coins worth a look', glyph:'M-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M5 5l6 6',
+  count:`${S.rows.length} looked at closely`,
+  role:'Every morning Scout sweeps about 190 trending and high-volume Solana coins and keeps the ones big and old enough to judge. Survivors of Guard get a score out of 100: 65+ is a BUY, below that is WATCH.',
+  body(){ return figs([['Coins swept', S.candidates ?? '—'], ['Judged closely', S.rows.length], ['BUY', S.passed.length], ['WATCH', (S.watch||[]).length]]) +
+    (kept.length ? list(kept.map(r => ({tag:TIER[r.tier], text:`${r.name} ($${r.sym}) · score ${r.score}`,
+       small:`${usd(r.mcap)} market cap · ${usd(r.liq)} liquidity · ${r.holders ?? '?'} holders · ${r.age} days old`}))) : '<p class="role">Nothing passed today.</p>') +
+    `<p class="role">${failed.length} other coin${failed.length===1?' was':'s were'} blocked by Guard.</p>`; }},
+ {id:'guard', name:'Guard', verb:'Blocks scams and weak coins', glyph:'M0-9l8 3v5c0 5-3 8-8 10c-5-2-8-5-8-10v-5zM-3 1l2 2l4-4',
+  count:`${failed.length} blocked today`, alert:false,
+  role:'Guard throws out any coin that fails one safety check: creator can still print or freeze coins, fake or thin money pool, crashing, a few wallets own too much, too few real buyers, not the #1 coin of its name.',
+  body(){ return list(failed.map(r => ({tag:['no','BLOCKED'], text:`${r.name} ($${r.sym})`, small:r.gates.join('; ')}))) +
+    `<h3>Scams spotted earlier</h3>` + list(N.risk_notes.map(r => ({tag:['no','FLAG'], text:r.text, small:r.date}))) +
+    `<details><summary>All the checks Guard runs, and why each exists</summary><dl class="rules">${N.rules.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>`; }},
+ {id:'planner', name:'Planner', verb:'Writes why we hold and when we sell', glyph:'M-7-9h10l4 4v14h-14zM-4-2h8M-4 3h8',
+  count: needRes ? `${needRes} to research` : `${P.length} plan${P.length===1?'':'s'} written`, wait: needRes > 0,
+  role:'Every BUY gets a written plan before it counts: what kind of trade it is (an event, a real product, or just buzz), why we hold it, and the exact things that end it. New coins are researched by the daily agent.',
+  body(){ return P.length ? P.map(p => `<div class="coin"><h3>${esc(p.name)} ($${esc(p.sym)}) <span class="tag ${p.needs_research?'mid':'ok'}">${esc(p.kind ? p.kind + ' trade' : 'no plan')}${p.needs_research?' · not researched yet':''}</span></h3>
+      <p class="role">${esc(p.thesis || p.why)}</p>
+      <ul class="plain">${p.sell.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      ${p.risks.length ? `<details><summary>Risks (${p.risks.length})</summary><ul class="plain">${p.risks.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</div>`).join('') : '<p class="role">No picks to plan yet.</p>'; }},
+ {id:'seller', name:'Seller', verb:'Watches prices, sells on the rules', glyph:'M-9 6l6-6l4 4l8-8M3-4h6v6',
+  count: open.length ? `${open.length} holding` : 'nothing held', alert: P.some(p => p.flags.length && p.flags.some(f => /STOP/.test(f))),
+  role:'Seller checks every open pick every 30 minutes, and sells on paper the moment a rule is hit. These are the exact prices and dates it is watching right now.',
+  body(){ return (P.length ? P.map(p => `<div class="coin"><h3>${esc(p.name)} ($${esc(p.sym)}) <span class="tag ${p.closed?'no':'ok'}">${p.closed ? 'CLOSED' : 'HOLDING ' + Math.round(p.held*100) + '%'}</span></h3>
+      ${bought(p)}
+      ${p.closed ? `<p class="role">Closed ${esc(p.closed)}: ${esc(p.close_reason)}</p>` : triggers(p)}</div>`).join('') : '') +
+    `<h3>Paper sales</h3>` + (D.sales.length ? list(D.sales.slice().reverse().map(s => ({tag:['mid','SOLD'], text:s}))) : '<p class="role">No sales yet. Nothing has hit a rule.</p>'); }},
+ {id:'judge', name:'Judge', verb:'Checks if any of this works', glyph:'M-9 7h18M-6 7v-5M0 7v-11M6 7v-8',
+  count: nOut ? `${nOut} results in` : 'first results ~Dec 24', wait: !nOut,
+  role:'Judge re-prices every coin Scout ever judged (BUY, WATCH and blocked) 7, 14 and 28 days later. If BUY coins don\'t beat the others and plain SOL after costs, the score is noise and the rules change.',
+  body(){ const hs = Object.keys(O);
+    const tbl = nOut ? `<ul class="list">${hs.map(h => `<li><b>After ${esc(h)} days</b>${['BUY','WATCH','FAIL'].map(t => { const d = O[h][t]; return `<small>${t}: ${d.n ? `${d.n} coins · typical ${pct(d.median_vs_sol)}, average ${pct(d.mean_vs_sol)} vs SOL · ${d.beat_sol_pct}% beat SOL` : 'none yet'}</small>`; }).join('')}</li>`).join('')}</ul>`
+      : '<p class="role">No coin is old enough yet. The first 7-day results arrive around Dec 24, and it needs roughly 30 coins before the answer means much.</p>';
+    const R = D.race || {}, rk = Object.keys(R);
+    const raceHtml = rk.length ? `<h3>Sell-rule race</h3><p class="role">The same picks, run on paper under different sell rules. The rule with the best average once enough picks have closed replaces the current one.</p>` +
+      `<div class="bars">${rk.map(k => { const v = R[k].mean, w = Math.min(100, Math.abs(v ?? 0)); return `<div class="bar"><span>${esc(k)}</span><i style="--w:${w}%" class="${(v??0)>=0?'up':'dn'}"></i><b class="${cls(v)}">${esc(pct(v))}</b></div>`; }).join('')}</div>` : '';
+    return tbl + raceHtml + `<h3>Experiment</h3>` + list(N.phases.map(p => ({tag:[p.state==='done'?'ok':p.state==='blocked'?'no':'mid', p.state], text:p.name, small:p.note}))) +
+      `<details><summary>Dead ends so far</summary><ul class="plain">${N.dead_ends.map(d => `<li>${esc(d)}</li>`).join('')}</ul></details>`; }}
+];
+
+let sel = agents.some(a => a.id === location.hash.slice(1)) ? location.hash.slice(1) : 'seller';
+function drawPipe(){
+  $('pipe').innerHTML = agents.map((a,i) => `<li><span class="stepno">${i+1}</span><button class="agent ${a.alert?'alert':''}" type="button" data-id="${a.id}" aria-pressed="${a.id===sel}">
+    <svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${a.glyph}"/></svg><span class="n">${esc(a.name)}</span><span class="v">${esc(a.verb)}</span><span class="c ${a.wait?'wait':''}">${esc(a.count)}</span></button></li>`).join('');
+}
+function show(id){
+  sel = id; const a = agents.find(x => x.id === id);
+  $('panel').innerHTML = `<div class="ph"><h2>${esc(a.name)} <span style="color:var(--dim);font:500 15px Inter">· ${esc(a.verb.toLowerCase())}</span></h2><span class="state ${a.alert?'alert':a.wait?'wait':''}">${esc(a.count)}</span></div><p class="role">${esc(a.role)}</p>${a.body()}`;
+  drawPipe();
+  if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+}
+$('pipe').addEventListener('click', e => { const b = e.target.closest('.agent'); if (b) { show(b.dataset.id); $('pipe').querySelector(`[data-id="${b.dataset.id}"]`)?.focus(); } });
+$('pipe').addEventListener('keydown', e => {
+  const b = e.target.closest('.agent'); if (!b || !/Arrow(Right|Down|Left|Up)/.test(e.key)) return;
+  e.preventDefault(); const i = agents.findIndex(a => a.id === b.dataset.id);
+  const n = agents[(i + (/Right|Down/.test(e.key)?1:agents.length-1)) % agents.length]; show(n.id); $('pipe').querySelector(`[data-id="${n.id}"]`)?.focus();
+});
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (agents.some(a => a.id === id) && id !== sel) show(id); });
+
+function spark(p){
+  const s = p.series; if (s.length < 2) return '';
+  const W = 300, H = 60, lo = Math.min(...s, p.entry), hi = Math.max(...s, p.entry), y = v => H - 6 - (v - lo) / ((hi - lo) || 1) * (H - 12);
+  const d = s.map((v,i) => `${i ? 'L' : 'M'}${(i/(s.length-1)*W).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="price since entry"><path d="M0,${y(p.entry)} H${W}" stroke="#2b6a76" stroke-dasharray="3 4" fill="none"/><path d="${d}" stroke="${p.ret>=0?'#c9f27a':'#ff6b57'}" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/></svg>`;
+}
+$('picks').innerHTML = P.length ? P.map(p => `<div class="card">
+  <div class="row"><h3>${esc(p.name)} ($${esc(p.sym)})</h3><span class="tag ${p.closed?'no':'ok'}">${p.closed?'CLOSED':'HOLDING '+Math.round(p.held*100)+'%'}</span></div>
+  <div class="big ${cls(p.ret)}">${esc(pct(p.ret))}</div>
+  <div class="row"><span>after ${esc(p.cost)}% costs · day ${esc(p.days)}</span><span>${esc(pct(p.vs_sol))} vs SOL</span></div>
+  ${spark(p)}
+  <p class="role" style="font-size:14px">${esc(p.kind ? p.kind[0].toUpperCase() + p.kind.slice(1) + ' trade: ' : '')}${esc((p.thesis || p.why).split('. ')[0])}.</p>
+  ${p.closed ? '' : triggers(p, true)}
+  <div class="addr">${esc(p.addr)}</div></div>`).join('') : '<p class="role">No open paper picks yet.</p>';
+
+// Coin watch strip: which held coins need a look right now, and recent alerts
+(function(){
+  const L = D.watch_log || [], open2 = P.filter(p => !p.closed);
+  const recent = sym => L.filter(a => a.sym.split(', ').includes(sym) && (Date.parse(D.updated || D.generated) - Date.parse(a.t)) < 6*3600e3);
+  const rows = open2.map(p => {
+    const why = [];
+    if (p.price) {
+      const stop = p.hi*0.6, ds = (p.price/stop - 1)*100, d2 = (p.entry*2/p.price - 1)*100;
+      if (ds <= 10) why.push(`${Math.max(0, ds).toFixed(0)}% above its sell-all line (${px(stop)})`);
+      if (!p.ladder_done.includes('2x reached') && d2 <= 10) why.push(`${Math.max(0, d2).toFixed(0)}% from the 2x profit step`);
+    }
+    for (const d of [p.review_date, !p.catalyst_hit && p.deadline]) { const n = d ? daysTo(d) : null; if (typeof n === "number" && n >= 0 && n <= 1) why.push(`decision day ${fmtDate(d)}`); }
+    recent(p.sym).forEach(a => why.push('alert: ' + a.text));
+    return `<div class="wcoin ${why.length?'look':'calm'}"><span class="st">${why.length?'CHECK IT':'CALM'}</span><b>${esc(p.sym)}</b> · ${esc(pct(p.ret))} after costs<br>${why.length ? esc(why.join(' · ')) : 'Nothing near a sell line or a big move.'}</div>`;
+  }).join('');
+  const hist = L.slice().reverse().slice(0, 12).map(a => `<li>${esc(et(a.t))} · <b>${esc(a.sym)}</b> ${esc(a.text)}</li>`).join('');
+  $('watch').innerHTML = `<h2>Coin watch <small>Alerts go to your GitHub app/email within ~30 min. This page is as of ${esc(et(D.updated || D.generated))}.</small></h2>` +
+    (open2.length ? `<div class="wcoins">${rows}</div>` : '<p class="role">Not holding anything, so nothing to watch.</p>') +
+    (hist ? `<details><summary>Recent alerts (${L.length})</summary><ul class="plain">${hist}</ul></details>` : '');
+})();
+$('foot').textContent += ` Built ${et(D.updated || D.generated)}.`;
+addEventListener('claude:export', e => e.detail.setRows('#picks', P.map(p => ({Coin:p.name, Ticker:p.sym, Contract:p.addr, 'Return after costs':pct(p.ret), 'vs SOL':pct(p.vs_sol), Day:p.days, Holding:Math.round(p.held*100)+'%', 'Trade type':p.kind||'', Why:p.thesis||p.why, 'Sells all below':px(p.hi*0.6), 'Sell when':p.sell.join(' / ')}))));
+const fs = $('fs'), root = document.documentElement;
+const fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
+if (root.requestFullscreen || root.webkitRequestFullscreen) fs.hidden = false;
+fs.addEventListener('click', async () => {
+  try {
+    if (fsOn()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+  } catch (e) { fs.textContent = 'Full screen not allowed here'; setTimeout(sync, 2500); }
+});
+const sync = () => { fs.textContent = fsOn() ? 'Exit full screen' : 'Full screen'; };
+document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
+show(sel);
+}
+</script>
+</body>
+</html>
